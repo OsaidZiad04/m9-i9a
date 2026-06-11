@@ -10,8 +10,16 @@ def q1():
 
     Variables in the SELECT: ?author.
     """
-    # TODO: SELECT distinct authors of papers where ?paper :publishedIn :NeurIPS.
-    return ""
+    return """
+PREFIX : <http://aispire.example.org/publications/>
+
+SELECT DISTINCT ?author
+WHERE {
+  ?paper :authoredBy ?author ;
+         :publishedIn :NeurIPS .
+}
+ORDER BY ?author
+"""
 
 
 def q2():
@@ -20,8 +28,16 @@ def q2():
     Variables in the SELECT: ?topic ?n.
     Use GROUP BY ?topic and COUNT(?paper) AS ?n.
     """
-    # TODO: SELECT with GROUP BY topic.
-    return ""
+    return """
+PREFIX : <http://aispire.example.org/publications/>
+
+SELECT ?topic (COUNT(?paper) AS ?n)
+WHERE {
+  ?paper :topic ?topic .
+}
+GROUP BY ?topic
+ORDER BY DESC(?n) ?topic
+"""
 
 
 def q3():
@@ -36,8 +52,18 @@ def q3():
     2. `FILTER (str(?a) < str(?b))` — without it, each unordered pair
        appears twice (a,b) and (b,a).
     """
-    # TODO: SELECT DISTINCT ?a ?b WHERE { ?p :authoredBy ?a, ?b . FILTER ... }
-    return ""
+    return """
+PREFIX : <http://aispire.example.org/publications/>
+
+SELECT DISTINCT ?a ?b
+WHERE {
+  ?paper :authoredBy ?a ;
+         :authoredBy ?b .
+
+  FILTER (str(?a) < str(?b))
+}
+ORDER BY ?a ?b
+"""
 
 
 def q4():
@@ -47,8 +73,18 @@ def q4():
     The :doi triple must live inside OPTIONAL { ... } — putting it in the
     main WHERE drops papers without a DOI.
     """
-    # TODO: ?paper a :Paper . OPTIONAL { ?paper :doi ?doi } .
-    return ""
+    return """
+PREFIX : <http://aispire.example.org/publications/>
+
+SELECT ?paper ?doi
+WHERE {
+  ?paper a :Paper .
+  OPTIONAL {
+    ?paper :doi ?doi .
+  }
+}
+ORDER BY ?paper
+"""
 
 
 def q5():
@@ -56,8 +92,20 @@ def q5():
 
     Returns a boolean.
     """
-    # TODO: ASK against a sub-SELECT that COUNTs papers per author with HAVING.
-    return ""
+    return """
+PREFIX : <http://aispire.example.org/publications/>
+
+ASK {
+  {
+    SELECT ?author (COUNT(?paper) AS ?n)
+    WHERE {
+      ?paper :authoredBy ?author .
+    }
+    GROUP BY ?author
+    HAVING (COUNT(?paper) > 10)
+  }
+}
+"""
 
 
 def q6():
@@ -65,8 +113,17 @@ def q6():
 
     Returns triples ?paper :authoredBy ?author for papers with :year 2023.
     """
-    # TODO: CONSTRUCT { ... } WHERE { ?paper :year 2023 ; :authoredBy ?author }
-    return ""
+    return """
+PREFIX : <http://aispire.example.org/publications/>
+
+CONSTRUCT {
+  ?paper :authoredBy ?author .
+}
+WHERE {
+  ?paper :year 2023 ;
+         :authoredBy ?author .
+}
+"""
 
 
 def q7():
@@ -74,8 +131,16 @@ def q7():
 
     Variables in the SELECT: ?paper ?cc.
     """
-    # TODO: ORDER BY DESC(?cc) LIMIT 5 against ?paper :citationCount ?cc.
-    return ""
+    return """
+PREFIX : <http://aispire.example.org/publications/>
+
+SELECT ?paper ?cc
+WHERE {
+  ?paper :citationCount ?cc .
+}
+ORDER BY DESC(?cc) ?paper
+LIMIT 5
+"""
 
 
 def q8():
@@ -83,5 +148,18 @@ def q8():
 
     Variables in the SELECT: ?author.
     """
-    # TODO: union of prefLabel / altLabel matches on "Hinton".
-    return ""
+    return """
+PREFIX : <http://aispire.example.org/publications/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+SELECT DISTINCT ?author
+WHERE {
+  ?author ?label "Hinton" .
+
+  FILTER (
+    ?label = skos:prefLabel ||
+    ?label = skos:altLabel
+  )
+}
+ORDER BY ?author
+"""
